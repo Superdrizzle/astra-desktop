@@ -8,10 +8,12 @@ futuristic: Start menu, taskbar, system tray and snap layouts people
 already know — no ads, no telemetry, no bloat.
 
 ## Logo system
-1. **Window Star** (primary) — four glowing panes forming a star/A.
+1. **Orbital Star** (primary) — glowing silver star with orbital ring.
    App icon, Start button, favicon.
-2. **Orbital A** — window panes in orbit. Boot screen, wallpapers.
-3. **Start Orb** — retro glass orb. Taskbar, stickers, merch.
+2. **Hill Star** — star over green hill. Boot screen, wallpapers.
+3. **Start Orb** — retro glass orb with star. Taskbar, stickers, merch.
+
+No window-pane / four-square marks — original logo only.
 
 Never use Microsoft/Windows logos, icons or fonts. Astra is not
 affiliated with Microsoft or Debian.
