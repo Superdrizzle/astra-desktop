@@ -29,6 +29,10 @@ Astra combines three things:
 
 Astra uses **Cinnamon** for the classic Windows layout — bottom panel, Start-style menu, system tray, grouped window list — branded deep blue / sky cyan / Aero glass / Start green with the Orbital Star logo and hill-and-sky wallpaper. First launch runs `desktop/first-run/astra-first-run.sh` once to apply the branding, pins and Welcome.
 
+## Windows functionality
+
+**Wine preinstalled** (Wine + Winetricks + Bottles + DXVK) so many Windows apps run out of the box, plus Samba/NTFS/exFAT, Remote Desktop (Remmina), Phone Link-style KDE Connect, Timeshift System Restore, printer/scanner support, Calibri/Cambria-metric fonts and 7-Zip/RAR. Full list: `packages/windows-compat.md`.
+
 ## Goals for v1
 
 - Install from one live ISO with a graphical installer.
