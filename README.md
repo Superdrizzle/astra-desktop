@@ -30,15 +30,20 @@ Slate combines three things:
 - Install popular applications by clicking an icon, using Discover backed by Debian APT repositories and Flatpak/Flathub.
 - Update the system graphically. Security updates install automatically.
 - Provide a curated set of default apps: browser, email, office suite, file manager, PDF viewer, image viewer, screenshot tool, media player, and archive manager.
+- Close the highest-impact Windows-vs-Linux integration gaps where practical in v1: fingerprint sign-in, phone pairing, taskbar and snap-layout polish, a curated one-click store, driver and firmware updates, a per-app audio mixer, a unified capture tool, first-run accessibility setup, and a switch-from-Windows import wizard.
 - Ship an **NVIDIA edition** that includes Debian's packaged proprietary NVIDIA driver offline, so supported NVIDIA GPUs work without a terminal or a first-boot download.
 - Stay lean: no telemetry, no ads, no sponsored tiles, no account requirement, no unused background services, and no Flatpak runtimes installed until an app needs them.
 - Remain standard Debian underneath: APT, Flatpak, normal system directories, and no lock-in. Users can remove Slate's defaults and keep using Debian normally.
+
+The full 15-item gap analysis is in [15 things Windows does well and how Slate responds](#15-things-windows-does-well-and-how-slate-responds). Only items marked `v1` are promised for the first release; `v1.x` items are planned follow-ups.
 
 ---
 
 ## Non-goals for v1
 
 - Running every Windows program or game. Optional Wine/Bottles support will be installable from the app center, but compatibility is not guaranteed.
+- Delivering all 15 gap-closing features in the first release. Features marked `v1.x` are explicitly deferred.
+- Full enterprise management parity (Active Directory, Group Policy, Intune) in v1.
 - Pixel-for-pixel copying of Windows. We want familiarity, not a counterfeit.
 - Building a new desktop environment, package manager, kernel, or installer engine from scratch.
 - Replacing Debian's package management with a custom app format.
@@ -52,22 +57,50 @@ Slate combines three things:
 | Windows habit | Slate implementation | Notes |
 | --- | --- | --- |
 | Start menu | Plasma Kickoff menu | Windows-like layout, search, pinned and recent apps |
-| Taskbar and system tray | Plasma panel | Bottom of screen, centered app icons; layout configured by default |
+| Taskbar and system tray | Plasma panel | Bottom of screen, centered app icons, jump lists, badges, and progress where supported |
 | Search | KRunner | Apps, settings, files, calculator, and web search |
 | Task View | Plasma Overview | Virtual desktops and window overview |
-| Snap Layouts | KWin tiling | Tiling layouts and keyboard shortcuts |
+| Snap Layouts | KWin tiling + Slate snap-layout picker | Hover-to-snap layout picker, tiling layouts, and keyboard shortcuts |
 | Quick Settings / Action Center | Plasma Quick Settings | Wi-Fi, Bluetooth, audio, brightness, night light, Do Not Disturb |
 | Notifications | Plasma notifications | Native notification history and per-app controls |
 | File Explorer | Dolphin | Sidebar with Home, Desktop, Downloads, drives, and network |
-| Control Panel / Settings | System Settings | One searchable settings hub |
-| Microsoft Store | Discover + APT + Flatpak | Click-to-install, updates, and a curated "Slate Picks" section |
-| Windows Update | Discover update notifier + `unattended-upgrades` | Security updates automatic; feature updates user-controlled |
-| Snipping Tool | Spectacle | Screenshots and screen recording |
-| Clipboard history | Plasma clipboard | Optional history, off or on by user choice |
+| Control Panel / Settings | System Settings + Slate troubleshooters | One searchable settings hub plus guided diagnostics |
+| Microsoft Store | Discover + APT + Flatpak + Slate Picks | Click-to-install, source labels, verified publishers where available, permissions, and updates |
+| Windows Update | Discover update notifier + `unattended-upgrades` + fwupd | Security updates automatic; firmware updates and device status in the GUI |
+| Snipping Tool | Slate Capture (Spectacle core) | Screenshot and screen recording, annotate, OCR when available, save/copy/share |
+| Clipboard history | Plasma clipboard + emoji picker | Clipboard history and emoji picker, enabled by default with low overhead |
 | Default browser / mail / office | Firefox, Thunderbird, LibreOffice | OnlyOffice available from the app center |
 | Terminal | Konsole | Available, but never required for normal use |
 
 The exact configuration will live in versioned Plasma profiles and a small set of Slate packages, not in a pile of manual tweaks.
+
+The table above covers everyday interface habits. The next section covers the deeper platform gaps that make Windows feel more "finished" to many users.
+
+---
+
+## 15 things Windows does well and how Slate responds
+
+Windows' advantage is rarely that Linux has no equivalent at all. It is that the Windows version usually comes from one vendor, is enabled by default, and is wired into the rest of the operating system. This list names the 15 gaps Slate considers most worth closing and states honestly how far we intend to go.
+
+**Only items marked `v1` are promised for the first release. `v1.x` items are planned follow-ups. `partial` items will never reach full parity and will be labeled clearly.**
+
+| # | Feature Windows does well | The usual Linux gap | How Slate responds | Target |
+| --- | --- | --- | --- | --- |
+| 1 | **Windows Hello sign-in.** One gesture for face, fingerprint, PIN, security keys, and passkeys across login, UAC, apps, and websites. | `fprintd`, Howdy, PAM, and browser passkeys exist, but enrollment, lock screen, `sudo`/polkit prompts, and app support are stitched together per distro. Face unlock is not standard. | Guide fingerprint enrollment during first run. Wire `fprintd` through PAM for login, lock screen, `sudo`, and polkit where supported. Support PIN and passkeys. Add IR face unlock only after hardware validation. Password fallback always works. | `v1` fingerprint, PIN, passkeys; `v1.x` face unlock |
+| 2 | **Phone Link.** Calls, texts, notifications, photos, screen mirroring, and clipboard between PC and phone. | KDE Connect and GSConnect are strong for notifications, files, clipboard, and remote input, but setup is manual. iPhone support, calling, and screen mirroring are limited or absent. | Preinstall KDE Connect with guided pairing in first run. Add optional Android screen mirroring and messaging helpers. State iPhone limitations up front. No vendor phone clouds or phone-home services. | `v1` core pairing; `v1.x` calling, messaging, mirroring |
+| 3 | **Snap Layouts and taskbar polish.** Hover the maximize button for layouts, grouped taskbar buttons, jump lists, badges, progress, and tab previews. | KWin tiling and Overview are powerful, but Plasma does not put layout choices where Windows users look for them. Taskbar details depend on the app and are not consistently surfaced. | Build a hover-to-snap layout picker with KWin/Plasma. Ship sensible tiling shortcuts. Configure taskbar grouping, jump lists, badges, and progress where apps support them. | `v1` |
+| 4 | **One Settings app with search and troubleshooters.** A single hub for system, devices, network, accounts, privacy, updates, and guided fixes. | Plasma System Settings is searchable, but disks, boot, drivers, networking, printers, and repairs spill into separate tools. Diagnostics are scattered and terminal-heavy. | Make System Settings the single entry point and add a Slate "Fix & Reset" page for common audio, network, display, Bluetooth, printer, and NVIDIA problems. Every guided fix explains what it changes and can produce a shareable support report. | `v1` unified entry point; `v1.x` full set of troubleshooters |
+| 5 | **Store plus winget.** One trusted place to find, install, update, and remove apps, with publisher identity and source clarity. | APT, Flatpak, Snap, AppImage, vendor `.deb` files, and shell scripts fragment discovery. Discover can use APT and Flatpak, but curation, permissions, and trust signals are not newcomer-friendly by default. | Configure Discover with Debian APT and Flathub, verified-publisher badges where available, clear source labels, permission summaries, one update view, and an editor-curated "Slate Picks" list. No paid placement. | `v1` |
+| 6 | **Drivers, firmware, and device setup.** Windows Update and "Add a device" cover graphics, Wi-Fi, printers, scanners, and common peripherals. | The Linux kernel and fwupd cover a lot, but NVIDIA, the newest Wi-Fi/printers/scanners, vendor firmware, and peripherals often need separate downloads or manual configuration. LVFS vendor coverage varies. | Ship the NVIDIA edition, surface fwupd/LVFS firmware updates in the GUI, detect hardware during install, and add one "Add a Device" wizard for printers, scanners, Bluetooth, and controllers. Be explicit when hardware is unsupported. | `v1` NVIDIA and firmware updates; `v1.x` device wizard |
+| 7 | **Touch, pen, and precision touchpad.** Consistent gestures, palm rejection, pen buttons, calibration, and per-device settings. | Wayland and libinput are capable, but behavior depends on hardware, settings live in different places, and gesture or pen configuration is not consistently exposed. | One Input Devices page for touchpad, touchscreen, and pen; gesture bindings; calibration and test area; disable touchpad while typing; a published hardware test matrix. | `v1.x` |
+| 8 | **HDR, color, and multi-monitor displays.** HDR calibration, per-monitor profiles, night light, VRR, mixed-DPI scaling, and per-app GPU choice in one place. | Plasma 6 has made major progress, but HDR and color workflows are less consistent, calibration tools are separate, and mixed-DPI or multi-monitor behavior still has edge cases. | Add a Display & Color page with safe previews and auto-revert for HDR/VRR, ICC profile installation, mixed-DPI presets, and per-app GPU selection where the driver stack supports it. Nothing is enabled unless the hardware reports support. | `v1.x` |
+| 9 | **Audio and Bluetooth that just work.** Per-app volume mixer, obvious output switching, Bluetooth headset controls, battery status, and stable reconnects. | PipeWire and WirePlumber are capable, but settings are split across tools, per-app routing is not front and center, and Bluetooth headset switching can still be flaky. | Put a per-app mixer and pinned output switcher in Quick Settings, save device routing rules, show Bluetooth codec and battery information, and publish a headset/headphone test matrix. Spatial audio is not a v1 promise. | `v1` |
+| 10 | **Built-in accessibility.** Narrator, Magnifier, Voice Access, Live Captions, high-contrast themes, keyboard navigation, and guided first-run setup. | Orca, KMag, Onboard, speech-dispatcher, and Plasma accessibility settings exist, but discovery, first-run setup, and system-wide captions or voice control are weaker or absent. | Put an Accessibility page in first-run setup, make magnifier, high contrast, and sticky keys one-click, provide Orca onboarding, and investigate open system-wide captions and dictation. Test with actual assistive-technology users. | `v1` basics; `v1.x` research on live captions and voice control |
+| 11 | **Snipping Tool, clipboard history, emoji, and sharing.** One capture flow with annotation, OCR, copy/save/share, plus Win+V and emoji shortcuts. | Spectacle, Klipper, emoji pickers, and KDE Connect cover pieces, but they are separate, and OCR, capture, and sharing are not one obvious flow. | Ship Slate Capture, built on Spectacle where possible, for region/window/screen capture and recording, annotation, OCR when available, and save/copy/share. Bind familiar shortcuts. Enable clipboard history and emoji picker by default with low overhead. | `v1` |
+| 12 | **Reset this PC, Startup Repair, and System Restore.** A guided way to keep files or wipe everything, roll back, and repair boot problems. | Linux recovery is a toolkit: live USB, Timeshift, Btrfs snapshots, and `chroot`. Snapshots are not configured by default on Debian, and there is no single guided reset flow. | Build Slate Recovery: keep-files or clean reset, snapshot rollback, bootloader repair, and recovery-USB creation, with a GRUB recovery entry. Offer Btrfs snapshots as an install-time option and test every restore path before shipping. | `v1.x` |
+| 13 | **Seamless in-place upgrades.** Move to the next OS release with compatibility checks and a clear rollback window. | Debian stable upgrades work but are manual and infrequent. Third-party repositories, NVIDIA DKMS, Flatpaks, and configs can break, and rollback is not automatic. | Build an Upgrade Assistant that checks disk space, repositories, drivers, Flatpaks, and pending updates; takes a snapshot when possible; runs a post-upgrade health check; and documents rollback. Follow Debian stable releases rather than inventing a faster cadence. | `v1.x`, after the first stable Slate release |
+| 14 | **Windows app and game compatibility.** Decades of Win32 software, DirectX, and titles with kernel anti-cheat. | Wine/Proton, Bottles, Steam, and VMs cover a lot, but kernel anti-cheat, DRM, UWP, some Adobe/Office/vendor tools, and many titles do not work reliably. There is no compatibility guarantee. | Offer Wine/Bottles and Steam/Proton as optional app-center installs with honest compatibility labels, plus a documented VM path for unsupported software. No anti-cheat workarounds or DRM circumvention. Slate will never advertise itself as Windows-compatible. | `partial`, optional |
+| 15 | **Account sync, Windows Backup, and PC migration.** Settings follow the user, OneDrive is in File Explorer, and a new PC can restore files and preferences. | Linux has no OS-level settings sync, cloud storage needs separate clients, and moving from Windows is mostly manual file copying plus browser exports. | Ship an "Import from Windows" wizard for files, browser bookmarks and passwords via export, wallpaper, and app suggestions. Provide optional end-to-end-encrypted settings sync using self-hostable storage, with no Slate account required. Offer OneDrive through a third-party client in the app center. | `v1` migration wizard; `v1.x` optional sync |
 
 ---
 
@@ -121,8 +154,26 @@ If one universal image with reliable hardware detection proves practical in test
 | App installation | Discover + APT + Flatpak (Flathub) | One-click graphical installs without inventing another package format |
 | Updates | APT + Flatpak, security updates automatic | Familiar update flow; no custom update daemon |
 | NVIDIA | Separate `nvidia` build profile | Proprietary driver included offline; standard profile stays clean |
+| Sign-in | `fprintd` + PAM + KDE lock screen; browser passkeys; IR face unlock research | Closes the Windows Hello gap without a custom authentication stack |
+| Devices and firmware | fwupd/LVFS, CUPS, SANE, BlueZ, libinput | Uses mature Linux plumbing behind a simpler GUI |
+| Capture and clipboard | Slate Capture on a Spectacle core; Plasma clipboard and emoji picker | One coherent capture flow instead of four disconnected utilities |
+| Recovery and upgrades | Slate Recovery + Timeshift/Btrfs snapshots + Upgrade Assistant | Makes rollback and reset a guided workflow rather than a toolkit |
+| Phone and migration | KDE Connect + Slate import wizard; optional self-hosted settings sync | Closes the Phone Link and PC-migration gaps without a Slate account |
 | Branding | Original Slate theme, icons, wallpaper, and sounds | Clean and modern, inspired by familiar desktop conventions without copying |
 | Windows app support | Bottles/Wine available in the app center | Optional, clearly labeled, never required for the core system |
+
+### Planned Slate-specific components
+
+Most of the work is configuration of existing Debian and KDE packages. The Slate-specific pieces are kept deliberately small:
+
+- **`slate-welcome`** — first-run setup: network, defaults, optional Flathub, accessibility basics, fingerprint enrollment, KDE Connect pairing, and "Import from Windows" (features 1, 2, 4, 5, 10, 15).
+- **`slate-theme`** — original icons, wallpaper, sounds, login screen, and Plasma defaults.
+- **`slate-capture`** — screenshot and recording, annotation, OCR when available, save/copy/share, and recent-captures tray (feature 11).
+- **`slate-settings`** — a System Settings home page and guided troubleshooting wizards with support-report export (feature 4).
+- **`slate-devices`** — "Add a Device" wizard for printers, scanners, Bluetooth, controllers, firmware, and input-device testing (features 6 and 7).
+- **`slate-recovery`** — keep-files or clean reset, snapshot rollback, bootloader repair, and recovery-USB creation (feature 12).
+- **`slate-upgrade`** — preflight checks, snapshot hook, post-upgrade health check, and rollback guidance (feature 13).
+- **`slate-import` / `slate-sync`** — Windows migration wizard and optional end-to-end-encrypted settings sync (feature 15).
 
 ### Planned repository layout
 
@@ -180,18 +231,22 @@ The ISO size target will be set after the first baseline build is measured.
 
 **Exit:** Both editions boot, install, and reach a working desktop. No custom branding required yet.
 
-### Phase 2: Core desktop experience
+### Phase 2: Core desktop experience (v1)
 
 - [ ] Apply the Windows-familiar Plasma layout and keyboard shortcuts
+- [ ] Build the Slate snap-layout picker and configure taskbar jump lists, badges, and progress where supported (feature 3)
 - [ ] Create original Slate theme, wallpaper, and branding
-- [ ] Enable Discover with APT and Flathub; add a curated app list
-- [ ] Configure graphical updates and automatic security updates
+- [ ] Configure Discover with APT and Flathub, source labels, verified-publisher badges, a curated "Slate Picks" list, and one update view (feature 5)
+- [ ] Configure graphical updates, automatic security updates, and fwupd/LVFS firmware updates (feature 6)
 - [ ] Build the installer flow, including NVIDIA hardware detection and Secure Boot guidance
-- [ ] Add a first-run welcome app: connect to network, choose defaults, and learn where things are
+- [ ] Build `slate-welcome`: network, defaults, optional Flathub, accessibility basics, fingerprint enrollment, KDE Connect pairing, and "Import from Windows" (features 1, 2, 4, 10, 15)
+- [ ] Add a Slate home page to System Settings as the single entry point for common tasks (feature 4)
+- [ ] Build Slate Capture; configure clipboard history, emoji picker, and capture shortcuts (feature 11)
+- [ ] Configure the per-app volume mixer, pinned output switcher, and Bluetooth codec and battery display (feature 9)
 
-**Exit:** A new user can install apps, update the system, and use the desktop without opening a terminal.
+**Exit:** A new user can finish setup, enroll a fingerprint, install apps, update the system, capture and share, pair a phone, and enable basic accessibility without opening a terminal.
 
-### Phase 3: Lean and fast
+### Phase 3: Lean and fast (v1)
 
 - [ ] Audit installed packages and remove anything that does not justify its place
 - [ ] Audit enabled services and document every background process
@@ -200,14 +255,28 @@ The ISO size target will be set after the first baseline build is measured.
 
 **Exit:** Performance targets are met or explicitly revised with evidence.
 
-### Phase 4: Alpha
+### Phase 4: Alpha and v1.0
 
 - [ ] Signed ISO and checksums
 - [ ] Release notes and known-issues list
 - [ ] Install, upgrade, and hardware test matrix
 - [ ] Public alpha with a feedback process
+- [ ] Close release blockers and tag v1.0
 
-**Exit:** Testers can install Slate and report issues without needing to build it themselves.
+**Exit:** Testers can install Slate v1.0 and report issues without needing to build it themselves.
+
+### Phase 5: Platform parity (v1.x)
+
+- [ ] Build Slate troubleshooters and support-report export (feature 4)
+- [ ] Add an "Add a Device" wizard covering printers, scanners, Bluetooth, controllers, firmware, and input-device testing (features 6 and 7)
+- [ ] Add the Display & Color page with HDR/VRR previews and auto-revert, ICC installation, mixed-DPI presets, and per-app GPU selection (feature 8)
+- [ ] Research system-wide live captions and dictation with assistive-technology users (feature 10)
+- [ ] Build Slate Recovery: keep-files or clean reset, snapshot rollback, bootloader repair, recovery-USB creation, and an install-time Btrfs snapshot option (feature 12)
+- [ ] Build the Upgrade Assistant: preflight checks, snapshot hook, post-upgrade health check, and rollback guidance (feature 13)
+- [ ] Add optional end-to-end-encrypted settings sync and expand the Windows import wizard (feature 15)
+- [ ] Add app-center entries for Wine/Bottles, Steam/Proton, and a documented VM path, with honest compatibility labels (feature 14)
+
+**Exit:** Every `v1.x` item is shipped or explicitly deferred with a written reason.
 
 ---
 
@@ -222,6 +291,11 @@ These need answers before or during Phase 1:
 - **New GPU support.** Debian stable packages by default; when do we enable backports or NVIDIA's repository for newer cards?
 - **Flathub.** Enable by default for one-click installs, or keep it a one-time opt-in during first-run setup?
 - **Default app set.** LibreOffice vs. OnlyOffice, media player, archive tool, and image editor.
+- **Biometrics.** Fingerprint-only for v1, or invest in IR face unlock? Which hardware do we commit to testing?
+- **Filesystem and rollback.** Btrfs snapshots by default, or ext4 with Timeshift? This affects installer, recovery, and upgrade promises.
+- **Phone and sync.** KDE Connect only, or a Slate helper for calling, messaging, and mirroring? Which self-hostable sync backend comes first?
+- **First v1.x priorities.** Are recovery, HDR/color, input devices, accessibility, and mobile integration the right order after v1.0?
+- **Accessibility review.** Which assistive-technology users and organizations will review the first-run and troubleshooting flows?
 - **Windows app support.** Provide optional Bottles/Wine only, or also document a VM path for unsupported apps?
 - **Release cadence and signing.** How often do ISO snapshots ship, and who holds the release keys?
 
