@@ -1,5 +1,7 @@
 # Astra
 
+![Astra](docs/branding/banner.jpg)
+
 **A Debian-based desktop that feels familiar from the first click: Windows-like where it helps, cleaner and leaner everywhere else.**
 
 > **Status:** Pre-alpha, design phase. There is no installable image yet.

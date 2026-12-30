@@ -1,0 +1,4 @@
+✨ Astra — Familiar from the first click.
+A Debian-based desktop with the classic Windows feel: Start menu, taskbar,
+snap layouts — no ads, no telemetry, no bloat.
+#Astra #Linux #Debian #KDEPlasma #OpenSource
