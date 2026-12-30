@@ -1,0 +1,88 @@
+name: Build Astra ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    name: Build Debian live ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Install live-build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sed -i 's/^Components:.*/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-efi grub-efi-amd64-bin grub-pc-bin mtools dosfstools
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure and build ISO
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -eu
+          mkdir -p build
+          cd build
+          lb config \
+            --mode debian \
+            --distribution trixie \
+            --architectures amd64 \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --binary-images iso-hybrid \
+            --debian-installer none \
+            --bootappend-live "boot=live components quiet splash username=astra hostname=astra" \
+            --iso-application "Astra Desktop" \
+            --iso-volume "ASTRA" \
+            --apt-recommends true
+          mkdir -p config/package-lists
+          : > config/package-lists/astra.list.chroot
+          grep -Ev '^[[:space:]]*(#|$)' ../packages/astra-packages.list | while read -r pkg; do
+            if apt-cache show "$pkg" >/dev/null 2>&1; then
+              echo "$pkg" >> config/package-lists/astra.list.chroot
+            else
+              echo "::warning::Skipping package not available in Debian trixie: $pkg"
+            fi
+          done
+          printf '%s\n' live-boot live-config live-config-systemd >> config/package-lists/astra.list.chroot
+          sort -u config/package-lists/astra.list.chroot -o config/package-lists/astra.list.chroot
+          attempt=1
+          while [ "$attempt" -le 20 ]; do
+            if apt-get install -y --dry-run $(cat config/package-lists/astra.list.chroot) >/tmp/apt-dry-run.log 2>&1; then
+              break
+            fi
+            bad=$(sed -n 's/^[[:space:]]*\([A-Za-z0-9][A-Za-z0-9+.-]*\)[[:space:]]*:[[:space:]]*\(Depends\|Recommends\|Conflicts\|Breaks\):.*/\1/p' /tmp/apt-dry-run.log | sort -u)
+            if [ -z "$bad" ]; then
+              cat /tmp/apt-dry-run.log
+              exit 1
+            fi
+            for pkg in $bad; do
+              echo "::warning::Skipping package with unsatisfiable dependencies: $pkg"
+              grep -vx "$pkg" config/package-lists/astra.list.chroot > /tmp/packages.tmp || true
+              mv /tmp/packages.tmp config/package-lists/astra.list.chroot
+            done
+            attempt=$((attempt + 1))
+          done
+          echo "Packages included in the ISO:"
+          cat config/package-lists/astra.list.chroot
+          lb build
+          ls -lh *.iso
+          cp live-image-amd64.hybrid.iso ../astra-desktop-amd64.iso
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-desktop-iso
+          path: astra-desktop-amd64.iso
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
