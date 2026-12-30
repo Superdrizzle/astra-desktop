@@ -20,10 +20,14 @@ Switching to Linux should not require relearning how to open an app, find a file
 Astra combines three things:
 
 - **Debian stable** for reliability, security updates, and a huge package archive.
-- **KDE Plasma** for a modern, flexible, Windows-familiar desktop.
+- **Cinnamon** for a modern, flexible, Windows-familiar desktop.
 - **A deliberately small set of opinionated defaults** so the system is useful immediately and stays out of the way.
 
 ---
+
+## Desktop: Cinnamon
+
+Astra uses **Cinnamon** for the classic Windows layout — bottom panel, Start-style menu, system tray, grouped window list — branded deep blue / sky cyan / Aero glass / Start green with the Orbital Star logo and hill-and-sky wallpaper. First launch runs `desktop/first-run/astra-first-run.sh` once to apply the branding, pins and Welcome.
 
 ## Goals for v1
 
@@ -58,23 +62,23 @@ The full 15-item gap analysis is in [15 things Windows does well and how Astra r
 
 | Windows habit | Astra implementation | Notes |
 | --- | --- | --- |
-| Start menu | Plasma Kickoff menu | Windows-like layout, search, pinned and recent apps |
-| Taskbar and system tray | Plasma panel | Bottom of screen, centered app icons, jump lists, badges, and progress where supported |
+| Start menu | Cinnamon Kickoff menu | Windows-like layout, search, pinned and recent apps |
+| Taskbar and system tray | Cinnamon panel | Bottom of screen, centered app icons, jump lists, badges, and progress where supported |
 | Search | KRunner | Apps, settings, files, calculator, and web search |
-| Task View | Plasma Overview | Virtual desktops and window overview |
+| Task View | Cinnamon Overview | Virtual desktops and window overview |
 | Snap Layouts | KWin tiling + Astra snap-layout picker | Hover-to-snap layout picker, tiling layouts, and keyboard shortcuts |
-| Quick Settings / Action Center | Plasma Quick Settings | Wi-Fi, Bluetooth, audio, brightness, night light, Do Not Disturb |
-| Notifications | Plasma notifications | Native notification history and per-app controls |
+| Quick Settings / Action Center | Cinnamon Quick Settings | Wi-Fi, Bluetooth, audio, brightness, night light, Do Not Disturb |
+| Notifications | Cinnamon notifications | Native notification history and per-app controls |
 | File Explorer | Dolphin | Sidebar with Home, Desktop, Downloads, drives, and network |
 | Control Panel / Settings | System Settings + Astra troubleshooters | One searchable settings hub plus guided diagnostics |
 | Microsoft Store | Discover + APT + Flatpak + Astra Picks | Click-to-install, source labels, verified publishers where available, permissions, and updates |
 | Windows Update | Discover update notifier + `unattended-upgrades` + fwupd | Security updates automatic; firmware updates and device status in the GUI |
 | Snipping Tool | Astra Capture (Spectacle core) | Screenshot and screen recording, annotate, OCR when available, save/copy/share |
-| Clipboard history | Plasma clipboard + emoji picker | Clipboard history and emoji picker, enabled by default with low overhead |
+| Clipboard history | Cinnamon clipboard + emoji picker | Clipboard history and emoji picker, enabled by default with low overhead |
 | Default browser / mail / office | Firefox, Thunderbird, LibreOffice | OnlyOffice available from the app center |
 | Terminal | Konsole | Available, but never required for normal use |
 
-The exact configuration will live in versioned Plasma profiles and a small set of Astra packages, not in a pile of manual tweaks.
+The exact configuration will live in versioned Cinnamon profiles and a small set of Astra packages, not in a pile of manual tweaks.
 
 The table above covers everyday interface habits. The next section covers the deeper platform gaps that make Windows feel more "finished" to many users.
 
@@ -90,14 +94,14 @@ Windows' advantage is rarely that Linux has no equivalent at all. It is that the
 | --- | --- | --- | --- | --- |
 | 1 | **Windows Hello sign-in.** One gesture for face, fingerprint, PIN, security keys, and passkeys across login, UAC, apps, and websites. | `fprintd`, Howdy, PAM, and browser passkeys exist, but enrollment, lock screen, `sudo`/polkit prompts, and app support are stitched together per distro. Face unlock is not standard. | Guide fingerprint enrollment during first run. Wire `fprintd` through PAM for login, lock screen, `sudo`, and polkit where supported. Support PIN and passkeys. Add IR face unlock only after hardware validation. Password fallback always works. | `v1` fingerprint, PIN, passkeys; `v1.x` face unlock |
 | 2 | **Phone Link.** Calls, texts, notifications, photos, screen mirroring, and clipboard between PC and phone. | KDE Connect and GSConnect are strong for notifications, files, clipboard, and remote input, but setup is manual. iPhone support, calling, and screen mirroring are limited or absent. | Preinstall KDE Connect with guided pairing in first run. Add optional Android screen mirroring and messaging helpers. State iPhone limitations up front. No vendor phone clouds or phone-home services. | `v1` core pairing; `v1.x` calling, messaging, mirroring |
-| 3 | **Snap Layouts and taskbar polish.** Hover the maximize button for layouts, grouped taskbar buttons, jump lists, badges, progress, and tab previews. | KWin tiling and Overview are powerful, but Plasma does not put layout choices where Windows users look for them. Taskbar details depend on the app and are not consistently surfaced. | Build a hover-to-snap layout picker with KWin/Plasma. Ship sensible tiling shortcuts. Configure taskbar grouping, jump lists, badges, and progress where apps support them. | `v1` |
-| 4 | **One Settings app with search and troubleshooters.** A single hub for system, devices, network, accounts, privacy, updates, and guided fixes. | Plasma System Settings is searchable, but disks, boot, drivers, networking, printers, and repairs spill into separate tools. Diagnostics are scattered and terminal-heavy. | Make System Settings the single entry point and add a Astra "Fix & Reset" page for common audio, network, display, Bluetooth, printer, and NVIDIA problems. Every guided fix explains what it changes and can produce a shareable support report. | `v1` unified entry point; `v1.x` full set of troubleshooters |
+| 3 | **Snap Layouts and taskbar polish.** Hover the maximize button for layouts, grouped taskbar buttons, jump lists, badges, progress, and tab previews. | KWin tiling and Overview are powerful, but Cinnamon does not put layout choices where Windows users look for them. Taskbar details depend on the app and are not consistently surfaced. | Build a hover-to-snap layout picker with KWin/Cinnamon. Ship sensible tiling shortcuts. Configure taskbar grouping, jump lists, badges, and progress where apps support them. | `v1` |
+| 4 | **One Settings app with search and troubleshooters.** A single hub for system, devices, network, accounts, privacy, updates, and guided fixes. | Cinnamon System Settings is searchable, but disks, boot, drivers, networking, printers, and repairs spill into separate tools. Diagnostics are scattered and terminal-heavy. | Make System Settings the single entry point and add a Astra "Fix & Reset" page for common audio, network, display, Bluetooth, printer, and NVIDIA problems. Every guided fix explains what it changes and can produce a shareable support report. | `v1` unified entry point; `v1.x` full set of troubleshooters |
 | 5 | **Store plus winget.** One trusted place to find, install, update, and remove apps, with publisher identity and source clarity. | APT, Flatpak, Snap, AppImage, vendor `.deb` files, and shell scripts fragment discovery. Discover can use APT and Flatpak, but curation, permissions, and trust signals are not newcomer-friendly by default. | Configure Discover with Debian APT and Flathub, verified-publisher badges where available, clear source labels, permission summaries, one update view, and an editor-curated "Astra Picks" list. No paid placement. | `v1` |
 | 6 | **Drivers, firmware, and device setup.** Windows Update and "Add a device" cover graphics, Wi-Fi, printers, scanners, and common peripherals. | The Linux kernel and fwupd cover a lot, but NVIDIA, the newest Wi-Fi/printers/scanners, vendor firmware, and peripherals often need separate downloads or manual configuration. LVFS vendor coverage varies. | Ship the NVIDIA edition, surface fwupd/LVFS firmware updates in the GUI, detect hardware during install, and add one "Add a Device" wizard for printers, scanners, Bluetooth, and controllers. Be explicit when hardware is unsupported. | `v1` NVIDIA and firmware updates; `v1.x` device wizard |
 | 7 | **Touch, pen, and precision touchpad.** Consistent gestures, palm rejection, pen buttons, calibration, and per-device settings. | Wayland and libinput are capable, but behavior depends on hardware, settings live in different places, and gesture or pen configuration is not consistently exposed. | One Input Devices page for touchpad, touchscreen, and pen; gesture bindings; calibration and test area; disable touchpad while typing; a published hardware test matrix. | `v1.x` |
-| 8 | **HDR, color, and multi-monitor displays.** HDR calibration, per-monitor profiles, night light, VRR, mixed-DPI scaling, and per-app GPU choice in one place. | Plasma 6 has made major progress, but HDR and color workflows are less consistent, calibration tools are separate, and mixed-DPI or multi-monitor behavior still has edge cases. | Add a Display & Color page with safe previews and auto-revert for HDR/VRR, ICC profile installation, mixed-DPI presets, and per-app GPU selection where the driver stack supports it. Nothing is enabled unless the hardware reports support. | `v1.x` |
+| 8 | **HDR, color, and multi-monitor displays.** HDR calibration, per-monitor profiles, night light, VRR, mixed-DPI scaling, and per-app GPU choice in one place. | Cinnamon 6 has made major progress, but HDR and color workflows are less consistent, calibration tools are separate, and mixed-DPI or multi-monitor behavior still has edge cases. | Add a Display & Color page with safe previews and auto-revert for HDR/VRR, ICC profile installation, mixed-DPI presets, and per-app GPU selection where the driver stack supports it. Nothing is enabled unless the hardware reports support. | `v1.x` |
 | 9 | **Audio and Bluetooth that just work.** Per-app volume mixer, obvious output switching, Bluetooth headset controls, battery status, and stable reconnects. | PipeWire and WirePlumber are capable, but settings are split across tools, per-app routing is not front and center, and Bluetooth headset switching can still be flaky. | Put a per-app mixer and pinned output switcher in Quick Settings, save device routing rules, show Bluetooth codec and battery information, and publish a headset/headphone test matrix. Spatial audio is not a v1 promise. | `v1` |
-| 10 | **Built-in accessibility.** Narrator, Magnifier, Voice Access, Live Captions, high-contrast themes, keyboard navigation, and guided first-run setup. | Orca, KMag, Onboard, speech-dispatcher, and Plasma accessibility settings exist, but discovery, first-run setup, and system-wide captions or voice control are weaker or absent. | Put an Accessibility page in first-run setup, make magnifier, high contrast, and sticky keys one-click, provide Orca onboarding, and investigate open system-wide captions and dictation. Test with actual assistive-technology users. | `v1` basics; `v1.x` research on live captions and voice control |
+| 10 | **Built-in accessibility.** Narrator, Magnifier, Voice Access, Live Captions, high-contrast themes, keyboard navigation, and guided first-run setup. | Orca, KMag, Onboard, speech-dispatcher, and Cinnamon accessibility settings exist, but discovery, first-run setup, and system-wide captions or voice control are weaker or absent. | Put an Accessibility page in first-run setup, make magnifier, high contrast, and sticky keys one-click, provide Orca onboarding, and investigate open system-wide captions and dictation. Test with actual assistive-technology users. | `v1` basics; `v1.x` research on live captions and voice control |
 | 11 | **Snipping Tool, clipboard history, emoji, and sharing.** One capture flow with annotation, OCR, copy/save/share, plus Win+V and emoji shortcuts. | Spectacle, Klipper, emoji pickers, and KDE Connect cover pieces, but they are separate, and OCR, capture, and sharing are not one obvious flow. | Ship Astra Capture, built on Spectacle where possible, for region/window/screen capture and recording, annotation, OCR when available, and save/copy/share. Bind familiar shortcuts. Enable clipboard history and emoji picker by default with low overhead. | `v1` |
 | 12 | **Reset this PC, Startup Repair, and System Restore.** A guided way to keep files or wipe everything, roll back, and repair boot problems. | Linux recovery is a toolkit: live USB, Timeshift, Btrfs snapshots, and `chroot`. Snapshots are not configured by default on Debian, and there is no single guided reset flow. | Build Astra Recovery: keep-files or clean reset, snapshot rollback, bootloader repair, and recovery-USB creation, with a GRUB recovery entry. Offer Btrfs snapshots as an install-time option and test every restore path before shipping. | `v1.x` |
 | 13 | **Seamless in-place upgrades.** Move to the next OS release with compatibility checks and a clear rollback window. | Debian stable upgrades work but are manual and infrequent. Third-party repositories, NVIDIA DKMS, Flatpaks, and configs can break, and rollback is not automatic. | Build an Upgrade Assistant that checks disk space, repositories, drivers, Flatpaks, and pending updates; takes a snapshot when possible; runs a post-upgrade health check; and documents rollback. Follow Debian stable releases rather than inventing a faster cadence. | `v1.x`, after the first stable Astra release |
@@ -135,7 +139,7 @@ If one universal image with reliable hardware detection proves practical in test
 ## Design principles
 
 1. **Familiar, not fake.** Copy the interaction patterns people already know, with original Astra branding, icons, and artwork.
-2. **Configure upstream first.** Use KDE Plasma's own settings and packages. Fork or patch only when upstream cannot do the job.
+2. **Configure upstream first.** Use Cinnamon's own settings and packages. Fork or patch only when upstream cannot do the job.
 3. **Lean by default, capable on demand.** Ship what a typical user needs on day one. Let everything else be one click away.
 4. **No monetized attention.** No telemetry, ads, sponsored placements, or default-search kickbacks.
 5. **One obvious way to do common things.** Install apps in Discover, update in Discover, connect to Wi-Fi from Quick Settings, change settings in System Settings.
@@ -150,7 +154,7 @@ If one universal image with reliable hardware detection proves practical in test
 | Layer | Choice | Why |
 | --- | --- | --- |
 | Base | Debian 13 "Trixie" stable, amd64 | Predictable, well-tested, long support window; revisit each Debian stable release |
-| Desktop | KDE Plasma 6 on Wayland, X11 fallback available | Closest upstream fit for a Windows-familiar layout; strong multi-monitor and tiling support |
+| Desktop | Cinnamon 6 on Wayland, X11 fallback available | Closest upstream fit for a Windows-familiar layout; strong multi-monitor and tiling support |
 | Installer | Calamares or Debian Installer (decision pending) | Needs graphical install, NVIDIA detection, and Secure Boot support |
 | Image build | Debian `live-build` with versioned profiles | Debian-native, scriptable, reproducible builds are a goal |
 | App installation | Discover + APT + Flatpak (Flathub) | One-click graphical installs without inventing another package format |
@@ -158,7 +162,7 @@ If one universal image with reliable hardware detection proves practical in test
 | NVIDIA | Separate `nvidia` build profile | Proprietary driver included offline; standard profile stays clean |
 | Sign-in | `fprintd` + PAM + KDE lock screen; browser passkeys; IR face unlock research | Closes the Windows Hello gap without a custom authentication stack |
 | Devices and firmware | fwupd/LVFS, CUPS, SANE, BlueZ, libinput | Uses mature Linux plumbing behind a simpler GUI |
-| Capture and clipboard | Astra Capture on a Spectacle core; Plasma clipboard and emoji picker | One coherent capture flow instead of four disconnected utilities |
+| Capture and clipboard | Astra Capture on a Spectacle core; Cinnamon clipboard and emoji picker | One coherent capture flow instead of four disconnected utilities |
 | Recovery and upgrades | Astra Recovery + Timeshift/Btrfs snapshots + Upgrade Assistant | Makes rollback and reset a guided workflow rather than a toolkit |
 | Phone and migration | KDE Connect + Astra import wizard; optional self-hosted settings sync | Closes the Phone Link and PC-migration gaps without a Astra account |
 | Branding | Original Astra theme, icons, wallpaper, and sounds | Clean and modern, inspired by familiar desktop conventions without copying |
@@ -169,7 +173,7 @@ If one universal image with reliable hardware detection proves practical in test
 Most of the work is configuration of existing Debian and KDE packages. The Astra-specific pieces are kept deliberately small:
 
 - **`astra-welcome`** — first-run setup: network, defaults, optional Flathub, accessibility basics, fingerprint enrollment, KDE Connect pairing, and "Import from Windows" (features 1, 2, 4, 5, 10, 15).
-- **`astra-theme`** — original icons, wallpaper, sounds, login screen, and Plasma defaults.
+- **`astra-theme`** — original icons, wallpaper, sounds, login screen, and Cinnamon defaults.
 - **`astra-capture`** — screenshot and recording, annotation, OCR when available, save/copy/share, and recent-captures tray (feature 11).
 - **`astra-settings`** — a System Settings home page and guided troubleshooting wizards with support-report export (feature 4).
 - **`astra-devices`** — "Add a Device" wizard for printers, scanners, Bluetooth, controllers, firmware, and input-device testing (features 6 and 7).
@@ -185,7 +189,7 @@ astra-desktop/
 ├── docs/
 │   └── decisions/       # Architecture Decision Records (ADRs)
 ├── build/               # live-build configuration and build profiles
-├── config/              # Plasma defaults, /etc/skel, Flatpak, theme, branding
+├── config/              # Cinnamon defaults, /etc/skel, Flatpak, theme, branding
 ├── packages/            # Debian packaging for Astra-specific components
 ├── scripts/             # Build, release, and validation scripts
 └── tests/               # VM boot tests, smoke tests, benchmarks
@@ -225,7 +229,7 @@ The ISO size target will be set after the first baseline build is measured.
 
 ### Phase 1: Bootable proof
 
-- [ ] Build a Standard profile ISO from Debian 13 + Plasma 6 using `live-build`
+- [ ] Build a Standard profile ISO from Debian 13 + Cinnamon 6 using `live-build`
 - [ ] Boot it in a VM and on at least one real Intel/AMD machine
 - [ ] Build an NVIDIA profile ISO and boot it on a real NVIDIA machine
 - [ ] Verify live session, installer, bootloader, Secure Boot, and first boot
@@ -235,7 +239,7 @@ The ISO size target will be set after the first baseline build is measured.
 
 ### Phase 2: Core desktop experience (v1)
 
-- [ ] Apply the Windows-familiar Plasma layout and keyboard shortcuts
+- [ ] Apply the Windows-familiar Cinnamon layout and keyboard shortcuts
 - [ ] Build the Astra snap-layout picker and configure taskbar jump lists, badges, and progress where supported (feature 3)
 - [ ] Create original Astra theme, wallpaper, and branding
 - [ ] Configure Discover with APT and Flathub, source labels, verified-publisher badges, a curated "Astra Picks" list, and one update view (feature 5)

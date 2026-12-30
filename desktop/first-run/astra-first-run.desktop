@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Astra First Run
+Comment=Apply Astra branding and classic layout
+Exec=/usr/lib/astra/astra-first-run.sh
+Icon=astra-start
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=X-Cinnamon;
+NoDisplay=true
