@@ -30,3 +30,5 @@ xdg-mime default com.usebottles.bottles.desktop application/x-ms-dos-executable 
 xdg-mime default com.usebottles.bottles.desktop application/x-msi 2>/dev/null || true
 xdg-mime default org.kde.discover.desktop application/vnd.debian.binary-package 2>/dev/null || true
 xdg-mime default org.kde.discover.desktop application/vnd.flatpak.ref 2>/dev/null || true
+xdg-mime default org.kde.discover.desktop application/vnd.flatpak 2>/dev/null || true
+xdg-mime default org.kde.ark.desktop application/x-compressed-tar 2>/dev/null || true
