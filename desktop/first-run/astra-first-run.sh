@@ -36,3 +36,62 @@ touch "$MARKER"
 # Welcome on first launch
 command -v astra-welcome >/dev/null && astra-welcome &
 exit 0
+# --- Windows-clone layout pass ---
+# Desktop icons: Computer, Home, Trash (classic)
+g org.nemo.desktop computer-icon-visible true
+g org.nemo.desktop home-icon-visible true
+g org.nemo.desktop trash-icon-visible true
+g org.nemo.desktop network-icon-visible false
+g org.nemo.desktop volumes-visible true
+g org.cinnamon.desktop.background show-desktop-icons true
+# File manager like Explorer: list/details, sidebar places, single window
+g org.nemo.preferences default-folder-viewer "list-view"
+g org.nemo.preferences show-hidden-files false
+g org.nemo.preferences show-location-entry false
+g org.nemo.preferences date-format "informal"
+g org.nemo.window-state sidebar-width 200
+g org.nemo.window-state start-with-sidebar true
+# Taskbar: grouped windows, labels, clock right, show desktop far right
+dconf write /org/cinnamon/applets/grouped-window-list@cinnamon.org/group-apps true 2>/dev/null || true
+dconf write /org/cinnamon/applets/grouped-window-list@cinnamon.org/show-thumbnails true 2>/dev/null || true
+dconf write /org/cinnamon/applets/calendar@cinnamon.org/use-custom-format false 2>/dev/null || true
+dconf write /org/cinnamon/applets/calendar@cinnamon.org/show-events true 2>/dev/null || true
+# Start menu: pinned left, categories, search, user avatar, power buttons
+dconf write /org/cinnamon/applets/menu@cinnamon.org/show-category-icons true 2>/dev/null || true
+dconf write /org/cinnamon/applets/menu@cinnamon.org/show-application-icons true 2>/dev/null || true
+dconf write /org/cinnamon/applets/menu@cinnamon.org/show-places true 2>/dev/null || true
+dconf write /org/cinnamon/applets/menu@cinnamon.org/show-recents true 2>/dev/null || true
+dconf write /org/cinnamon/applets/menu@cinnamon.org/search-box "'bottom'" 2>/dev/null || true
+# Window snapping/tiling like Snap Layouts, drag edges, Super+arrows
+g org.cinnamon.muffin edge-tiling true
+g org.cinnamon.muffin overlay-key "Super_L"
+g org.cinnamon.desktop.keybindings.wm push-tile-left "['<Super>Left']"
+g org.cinnamon.desktop.keybindings.wm push-tile-right "['<Super>Right']"
+g org.cinnamon.desktop.keybindings.wm push-tile-up "['<Super>Up']"
+g org.cinnamon.desktop.keybindings.wm push-tile-down "['<Super>Down']"
+g org.cinnamon.desktop.keybindings.wm maximize "['<Super>Up']"
+g org.cinnamon.desktop.keybindings.wm minimize "['<Super>Down']"
+# Familiar shortcuts: Win+E files, Win+L lock, Win+D desktop, Win+R run
+g org.cinnamon.desktop.keybindings.custom-keybindings "['custom0','custom1','custom2','custom3']"
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom0/name "'Files'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom0/command "'nemo'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom0/binding "['<Super>e']" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom1/name "'Lock'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom1/command "'cinnamon-screensaver-command --lock'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom1/binding "['<Super>l']" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom2/name "'Show desktop'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom2/command "'wmctrl -k on'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom2/binding "['<Super>d']" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom3/name "'Run'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom3/command "'cinnamon-run-dialog'" 2>/dev/null || true
+dconf write /org/cinnamon/desktop/keybindings/custom-keybindings/custom3/binding "['<Super>r']" 2>/dev/null || true
+# Notifications bottom-right, sounds, hot corner off (Windows has none)
+g org.cinnamon.desktop.notifications display-notifications true
+g org.cinnamon hotcorner-enabled false
+g org.cinnamon.desktop.sound event-sounds true
+g org.cinnamon.desktop.sound login-sound true
+# Mouse/touchpad Windows feel, double-click title maximize
+g org.cinnamon.desktop.peripherals.mouse double-click 400
+g org.cinnamon.desktop.wm.preferences action-double-click-titlebar "toggle-maximize"
+g org.cinnamon.desktop.wm.preferences focus-mode "click"
+g org.cinnamon.desktop.wm.preferences raise-on-click true
