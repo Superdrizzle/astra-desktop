@@ -5,3 +5,4 @@ p7zip-full unrar exfatprogs ntfs-3g samba smbclient cups system-config-printer
 kdeconnect remmina putty filezilla vlc gimp libreoffice thunderbird firefox-esr
 gnome-software flatpak fwupd timeshift gnome-disk-utility baobab simple-scan
 cheese unattended-upgrades apt-listchanges curl wget git htop neofetch
+calamares plymouth sddm firmware-linux firmware-iwlwifi firmware-realtek fprintd libpam-fprintd
