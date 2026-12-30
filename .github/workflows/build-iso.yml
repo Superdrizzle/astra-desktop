@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-iso:
@@ -88,3 +88,28 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Publish ISO to GitHub Release v0.1.0-alpha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -eu
+          apt-get install -y --no-install-recommends gh
+          iso="astra-desktop-amd64.iso"
+          mkdir -p release-assets
+          split -b 1900M -d -a 2 "$iso" "release-assets/${iso}.part-"
+          sha256sum "$iso" > "release-assets/${iso}.sha256"
+          ls -lh release-assets
+          cat > release-notes.md <<EOF
+          Astra v0.1.0-alpha (pre-release)
+
+          The ISO is larger than GitHub's 2 GiB per-asset limit, so it is split into parts. Download all ${iso}.part-* files and ${iso}.sha256, then reassemble and verify:
+
+              cat ${iso}.part-* > ${iso}
+              sha256sum -c ${iso}.sha256
+          EOF
+          if gh release view v0.1.0-alpha --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v0.1.0-alpha release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v0.1.0-alpha release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Astra v0.1.0-alpha" --notes-file release-notes.md --prerelease
+          fi
