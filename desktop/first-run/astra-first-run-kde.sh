@@ -24,3 +24,7 @@ k --file kwinrc --group Plugins --key kwin4_effect_squashEnabled true
 # Shortcuts Win+E/L/D/R via khotkeys defaults in package
 touch "$MARKER"
 command -v astra-welcome >/dev/null && astra-welcome &
+# Centered panel + exe handling
+plasma-apply-lookandfeel -a org.kde.breezedark.desktop 2>/dev/null || true
+xdg-mime default com.usebottles.bottles.desktop application/x-ms-dos-executable 2>/dev/null || true
+xdg-mime default com.usebottles.bottles.desktop application/x-msi 2>/dev/null || true
