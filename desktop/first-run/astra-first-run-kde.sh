@@ -28,3 +28,5 @@ command -v astra-welcome >/dev/null && astra-welcome &
 plasma-apply-lookandfeel -a org.kde.breezedark.desktop 2>/dev/null || true
 xdg-mime default com.usebottles.bottles.desktop application/x-ms-dos-executable 2>/dev/null || true
 xdg-mime default com.usebottles.bottles.desktop application/x-msi 2>/dev/null || true
+xdg-mime default org.kde.discover.desktop application/vnd.debian.binary-package 2>/dev/null || true
+xdg-mime default org.kde.discover.desktop application/vnd.flatpak.ref 2>/dev/null || true
