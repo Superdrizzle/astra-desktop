@@ -46,7 +46,7 @@ jobs:
             --apt-recommends true
           mkdir -p config/package-lists
           : > config/package-lists/astra.list.chroot
-          grep -Ev '^[[:space:]]*(#|$)' ../packages/astra-packages.list | while read -r pkg; do
+          tr -d '\r' < ../packages/astra-packages.list | sed 's/#.*//' | tr ' \t' '\n\n' | grep -v '^$' | while read -r pkg; do
             if apt-cache show "$pkg" >/dev/null 2>&1; then
               echo "$pkg" >> config/package-lists/astra.list.chroot
             else
@@ -55,6 +55,7 @@ jobs:
           done
           printf '%s\n' live-boot live-config live-config-systemd >> config/package-lists/astra.list.chroot
           sort -u config/package-lists/astra.list.chroot -o config/package-lists/astra.list.chroot
+          grep -qx plasma-desktop config/package-lists/astra.list.chroot
           attempt=1
           while [ "$attempt" -le 20 ]; do
             if apt-get install -y --dry-run $(cat config/package-lists/astra.list.chroot) >/tmp/apt-dry-run.log 2>&1; then
@@ -72,6 +73,7 @@ jobs:
             done
             attempt=$((attempt + 1))
           done
+          grep -qx plasma-desktop config/package-lists/astra.list.chroot
           echo "Packages included in the ISO:"
           cat config/package-lists/astra.list.chroot
           lb build
