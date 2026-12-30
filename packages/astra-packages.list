@@ -1,4 +1,4 @@
-cinnamon cinnamon-settings nemo dolphin mint-themes bibata-cursor-theme fonts-inter
+plasma-desktop plasma-workspace dolphin discover mint-themes bibata-cursor-theme fonts-inter
 wine wine64 winetricks bottles mono-complete dxvk
 fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
 p7zip-full unrar exfatprogs ntfs-3g samba smbclient cups system-config-printer
