@@ -76,7 +76,7 @@ jobs:
           grep -qx plasma-desktop config/package-lists/astra.list.chroot
           echo "Packages included in the ISO:"
           cat config/package-lists/astra.list.chroot
-          mkdir -p config/hooks/normal config/hooks/live config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/local/bin; printf '%s\n' '#!/bin/sh' 'for d in binary boot isolinux EFI; do [ -d "$d" ] || continue; find "$d" -type f -name "*.cfg" -exec sed -i "s/Live system/Install Astra/g" {} +; done' > config/hooks/normal/9999-astra-grub-installer.hook.binary; chmod +x config/hooks/normal/9999-astra-grub-installer.hook.binary; printf '%s\n' '#!/bin/sh' 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true' 'timeout 900 flatpak install -y --noninteractive flathub com.usebottles.bottles it.mijorus.gearlever || true' > config/hooks/live/9998-astra-flatpak.hook.chroot; chmod +x config/hooks/live/9998-astra-flatpak.hook.chroot; printf '%s\n' '#!/bin/sh' 'grep -q astra-installer=1 /proc/cmdline && (sleep 3; pkexec calamares || calamares) &' 'marker="$HOME/.local/share/astra/flatpak-apps-installed"' 'if [ ! -e "$marker" ]; then mkdir -p "$HOME/.local/share/astra"; (flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install --user -y --noninteractive flathub com.usebottles.bottles it.mijorus.gearlever && touch "$marker") >>"$HOME/.local/share/astra/flatpak.log" 2>&1 & fi' > config/includes.chroot/usr/local/bin/astra-first-run; chmod +x config/includes.chroot/usr/local/bin/astra-first-run; printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Astra first run' 'Exec=/usr/local/bin/astra-first-run' 'X-GNOME-Autostart-enabled=true' > config/includes.chroot/etc/xdg/autostart/astra-first-run.desktop; lb build
+          mkdir -p config/includes.chroot config/hooks; cp -a ../config/includes.chroot/. config/includes.chroot/; cp -a ../config/hooks/. config/hooks/; chmod +x config/includes.chroot/usr/local/bin/astra-* config/hooks/live/*astra*; mkdir -p config/hooks/normal config/hooks/live config/includes.chroot/etc/xdg/autostart config/includes.chroot/usr/local/bin; printf '%s\n' '#!/bin/sh' 'for d in binary boot isolinux EFI; do [ -d "$d" ] || continue; find "$d" -type f -name "*.cfg" -exec sed -i "s/Live system/Install Astra/g" {} +; done' > config/hooks/normal/9999-astra-grub-installer.hook.binary; chmod +x config/hooks/normal/9999-astra-grub-installer.hook.binary; printf '%s\n' '#!/bin/sh' 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true' 'timeout 900 flatpak install -y --noninteractive flathub com.usebottles.bottles it.mijorus.gearlever || true' > config/hooks/live/9998-astra-flatpak.hook.chroot; chmod +x config/hooks/live/9998-astra-flatpak.hook.chroot; printf '%s\n' '#!/bin/sh' 'grep -q astra-installer=1 /proc/cmdline && (sleep 3; pkexec calamares || calamares) &' 'marker="$HOME/.local/share/astra/flatpak-apps-installed"' 'if [ ! -e "$marker" ]; then mkdir -p "$HOME/.local/share/astra"; (flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install --user -y --noninteractive flathub com.usebottles.bottles it.mijorus.gearlever && touch "$marker") >>"$HOME/.local/share/astra/flatpak.log" 2>&1 & fi' > config/includes.chroot/usr/local/bin/astra-first-run; chmod +x config/includes.chroot/usr/local/bin/astra-first-run; printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Astra first run' 'Exec=/usr/local/bin/astra-first-run' 'X-GNOME-Autostart-enabled=true' > config/includes.chroot/etc/xdg/autostart/astra-first-run.desktop; lb build
           ls -lh *.iso
           cp live-image-amd64.hybrid.iso ../astra-desktop-amd64.iso
 
@@ -97,19 +97,19 @@ jobs:
           apt-get install -y --no-install-recommends gh
           iso="astra-desktop-amd64.iso"
           mkdir -p release-assets
-          split -b 1900M -d -a 2 "$iso" "release-assets/${iso}.part-"
+          if apt-get install -y --no-install-recommends rar; then (cd release-assets && rar a -v1900m -m0 astra-desktop-amd64.rar "../$iso"); archive_note="RAR multipart archive, like WinRAR split files. Download all astra-desktop-amd64.part*.rar parts into one folder, open astra-desktop-amd64.part1.rar with WinRAR or 7-Zip, and extract astra-desktop-amd64.iso."; else echo "::warning::rar package not available on runner, falling back to 7z split volumes"; apt-get install -y --no-install-recommends 7zip || apt-get install -y --no-install-recommends p7zip-full; (cd release-assets && 7z a -v1900m -mx=0 astra-desktop-amd64.7z "../$iso"); archive_note="7z split volumes (.7z.001, .7z.002, ...) because the rar package was not available on the runner. Download all astra-desktop-amd64.7z.* volumes into one folder, open astra-desktop-amd64.7z.001 with 7-Zip or WinRAR, and extract astra-desktop-amd64.iso."; fi
           sha256sum "$iso" > "release-assets/${iso}.sha256"
           ls -lh release-assets
           cat > release-notes.md <<EOF
           Astra v0.1.0-alpha (pre-release)
 
-          The ISO is larger than GitHub's 2 GiB per-asset limit, so it is split into parts. Download all ${iso}.part-* files and ${iso}.sha256, then reassemble and verify:
+          The ISO is larger than GitHub's 2 GiB per-asset limit, so it is inside a multipart archive. $archive_note Also download ${iso}.sha256, then verify the extracted ISO:
 
-              cat ${iso}.part-* > ${iso}
+              # Extract the ISO with WinRAR or 7-Zip as described above, then run:
               sha256sum -c ${iso}.sha256
           EOF
           if gh release view v0.1.0-alpha --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v0.1.0-alpha release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+            for asset in $(gh release view v0.1.0-alpha --repo "$GITHUB_REPOSITORY" --json assets --jq ".assets[].name"); do gh release delete-asset v0.1.0-alpha "$asset" --repo "$GITHUB_REPOSITORY" --yes; done; gh release upload v0.1.0-alpha release-assets/* --repo "$GITHUB_REPOSITORY" --clobber; gh release edit v0.1.0-alpha --repo "$GITHUB_REPOSITORY" --notes-file release-notes.md
           else
             gh release create v0.1.0-alpha release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Astra v0.1.0-alpha" --notes-file release-notes.md --prerelease
           fi
