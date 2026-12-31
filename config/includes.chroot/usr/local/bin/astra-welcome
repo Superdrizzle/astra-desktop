@@ -1,0 +1,15 @@
+#!/bin/sh
+# Astra Welcome — Windows-familiar first-run hub. Orbital Star branding only.
+exec kdialog --title "Welcome to Astra" --msgbox "Familiar from the first click.
+
+• Start menu + taskbar are centered, like Windows 11
+• Double-click .exe/.msi (Bottles) or .deb/.AppImage/.flatpak to install
+• Phone Link: open KDE Connect and pair your phone
+• Backup: Astra Backup (Timeshift snapshots)
+• Updates: Astra Update Center (one click)
+• Drivers: Astra Driver Manager auto-detects NVIDIA/Wi-Fi/printer
+• Game Mode: Astra Game Mode (Steam/Proton/MangoHud)
+• Sign-in: fingerprint via Settings > Users (fprintd); face unlock optional (Howdy, off by default)
+• Disk encryption: choose LUKS in the installer; TPM unlock optional (clevis)
+
+No ads. No telemetry. AI assistant is optional and off by default." 2>/dev/null || echo "Welcome to Astra"

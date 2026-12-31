@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Welcome
+Exec=/usr/local/bin/astra-welcome
+Icon=astra
+Categories=System;

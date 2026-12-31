@@ -1,8 +1,25 @@
-plasma-desktop plasma-workspace dolphin discover appimagelauncher mint-themes bibata-cursor-theme fonts-inter
-wine wine64 winetricks bottles mono-complete dxvk
-fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
-p7zip-full unrar exfatprogs ntfs-3g samba smbclient cups system-config-printer
-kdeconnect remmina putty filezilla vlc gimp libreoffice thunderbird firefox-esr
-gnome-software flatpak fwupd timeshift gnome-disk-utility baobab simple-scan
-cheese unattended-upgrades apt-listchanges curl wget git htop neofetch
+# Windows-gap equivalents (v0.2)
+brightnessctl power-profiles-daemon
+btrfs-progs snapper timeshift deja-dup
 calamares plymouth sddm firmware-linux firmware-iwlwifi firmware-realtek fprintd libpam-fprintd
+cheese unattended-upgrades apt-listchanges curl wget git htop neofetch
+clamav clamav-daemon ufw apparmor apparmor-utils
+cups system-config-printer sane-airscan simple-scan
+fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+fprintd libpam-fprintd howdy
+fwupd packagekit plasma-discover
+gamemode mangohud steam-installer lutris vkd3d-proton dxvk
+gnome-disk-utility cryptsetup tpm2-tools clevis
+gnome-software flatpak fwupd timeshift gnome-disk-utility baobab simple-scan
+kdeconnect plasma-widgets-addons plasma-discover-backend-flatpak
+kdeconnect remmina putty filezilla vlc gimp libreoffice thunderbird firefox-esr
+krdp krfb remmina
+mesa-vulkan-drivers vulkan-tools libvulkan1
+network-manager plasma-nm bluez bluedevil
+orca kmag speech-dispatcher espeak-ng
+p7zip-full unrar exfatprogs ntfs-3g samba smbclient cups system-config-printer
+pipewire wireplumber pipewire-pulse
+plasma-desktop plasma-workspace dolphin discover appimagelauncher mint-themes bibata-cursor-theme fonts-inter
+podman distrobox virt-manager qemu-system-x86 libvirt-daemon-system
+wine wine64 winetricks bottles mono-complete dxvk
+xserver-xorg-input-libinput libinput-tools iio-sensor-proxy onboard

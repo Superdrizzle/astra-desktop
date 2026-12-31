@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Driver Manager
+Exec=/usr/local/bin/astra-driver-manager
+Icon=astra
+Categories=System;

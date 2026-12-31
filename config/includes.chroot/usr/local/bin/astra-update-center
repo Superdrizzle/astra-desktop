@@ -1,0 +1,4 @@
+#!/bin/sh
+# Astra Update Center — one click: system, Flatpak, firmware
+pkexec sh -c 'apt-get update && apt-get -y full-upgrade; flatpak update -y || true; fwupdmgr refresh && fwupdmgr update -y || true'
+kdialog --title "Astra Update Center" --msgbox "Updates finished. Restart if a new kernel was installed." 2>/dev/null || true

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Astra Game Mode — gamemode + MangoHud + Steam/Proton. HDR/VRR: Settings > Display.
+export MANGOHUD=1
+command -v gamemoderun >/dev/null && exec gamemoderun steam "$@" || exec steam "$@"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Astra Driver Manager — auto-detect NVIDIA / Wi-Fi / printer / fingerprint
+echo "== GPU =="; lspci | grep -iE 'vga|3d' || true
+echo "== Wi-Fi =="; lspci | grep -i network || true; lsusb | grep -iE 'wireless|802.11' || true
+echo "== Printer/scanner =="; lpstat -p 2>/dev/null || echo "none configured — open system-config-printer"
+echo "== Fingerprint =="; fprintd-list "$USER" 2>/dev/null || echo "no reader enrolled — Settings > Users"
+if lspci | grep -qi nvidia; then
+  kdialog --title "Astra Driver Manager" --yesno "NVIDIA GPU detected. Install/refresh the NVIDIA driver?" 2>/dev/null && \
+  pkexec sh -c 'apt-get update && apt-get install -y nvidia-driver firmware-misc-nonfree'
+fi

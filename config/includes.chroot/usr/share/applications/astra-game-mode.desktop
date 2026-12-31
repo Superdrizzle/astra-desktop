@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Game Mode
+Exec=/usr/local/bin/astra-game-mode
+Icon=astra
+Categories=System;

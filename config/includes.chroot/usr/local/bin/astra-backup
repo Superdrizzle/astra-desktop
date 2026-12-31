@@ -1,0 +1,8 @@
+#!/bin/sh
+# Astra Backup — Timeshift/Btrfs snapshots + user files (Deja Dup)
+case "$1" in
+  snapshot) pkexec timeshift --create --comments "Astra $(date +%F)" ;;
+  restore) exec timeshift-gtk ;;
+  files) exec deja-dup ;;
+  *) exec timeshift-gtk ;;
+esac

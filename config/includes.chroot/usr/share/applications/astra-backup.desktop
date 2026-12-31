@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Backup
+Exec=/usr/local/bin/astra-backup
+Icon=astra
+Categories=System;

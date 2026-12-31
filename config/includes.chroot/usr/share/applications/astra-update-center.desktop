@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Update Center
+Exec=/usr/local/bin/astra-update-center
+Icon=astra
+Categories=System;
