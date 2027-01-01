@@ -63,3 +63,22 @@ power-profiles-daemon (kept).
   Plasma/app pieces; only with a VM core-path test.
 - `toram` boot option copies the whole squashfs to RAM: slow start,
   fast afterwards. Offer as a second GRUB entry, not default.
+
+## VM test run8 ISO (2027-01-01, QEMU TCG no KVM, 2GB, CD-ROM)
+SHA OK. UEFI+BIOS both reach "Astra Live" menu but **menu had no timeout
+and waited forever for Enter** — fixed by
+`config/hooks/normal/9998-astra-boot-timeout.hook.binary` (GRUB 3s,
+isolinux 3s). After Enter: Plymouth (Debian branding) ~90s, desktop
+taskbar 580s total, KDE Welcome 641s, then idle lock screen — lock
+disabled via skel `kscreenlockerrc`, KDE Welcome autostart hidden.
+TCG times are NOT real-hardware times.
+`systemd-analyze`: 46s kernel + 3m41s userspace = 4m28s.
+Blame: live-config 2m05s, console-setup 1m02s, ldconfig 1m00s,
+clamav-freshclam-once 45s (FAILED), dev-sr0 45s, dev-loop0 31s,
+ufw 29s, accounts-daemon 11s. Now masked: clamav-freshclam-once,
+ldconfig (cache pre-generated in hook). live-config/console-setup are
+required live setup — main remaining cost on slow SD.
+Failed units: clamav-freshclam-once, nvidia-persistenced (no GPU in VM).
+Flatpaks verified: Bottles 67.13, Steam, Gear Lever. nvidia-smi present.
+Desktop is stock Debian/KDE wallpaper+Welcome, no Astra theme applied.
+**Rebuild required** for timeout/mask/lock fixes.

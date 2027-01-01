@@ -1,0 +1,14 @@
+#!/bin/sh
+# Astra Live must boot with no user help: GRUB (UEFI) and isolinux (BIOS)
+# menus in run8 had NO timeout and waited forever for Enter (VM-verified).
+set -eu
+for f in boot/grub/config.cfg boot/grub/grub.cfg; do
+  [ -f "$f" ] || continue
+  grep -q '^set timeout=' "$f" || sed -i '1i set timeout=3\nset timeout_style=menu' "$f"
+done
+for f in isolinux/isolinux.cfg isolinux/menu.cfg; do
+  [ -f "$f" ] || continue
+  sed -i 's/^timeout .*/timeout 30/' "$f"
+  grep -q '^timeout ' "$f" || echo 'timeout 30' >> "$f"
+done
+echo "Astra boot timeout hook done"

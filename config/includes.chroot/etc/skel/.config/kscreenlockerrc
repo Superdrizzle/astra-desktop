@@ -1,0 +1,6 @@
+[Daemon]
+# Live session: never lock/blank into a password prompt (VM-verified lock
+# screen ~1min after desktop). User can re-enable in Settings.
+Autolock=false
+LockOnResume=false
+Timeout=0

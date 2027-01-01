@@ -11,7 +11,8 @@ set -u
 # system whose clock/filesystem look "overdue" every single boot.
 for unit in \
   NetworkManager-wait-online.service \
-  clamav-daemon.service clamav-freshclam.service \
+  clamav-daemon.service clamav-freshclam.service clamav-freshclam-once.service \
+  ldconfig.service \
   apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service \
   man-db.timer fwupd-refresh.timer \
   snapper-cleanup.timer snapper-timeline.timer snapper-boot.timer \
@@ -57,4 +58,15 @@ done
 apt-get clean >/dev/null 2>&1 || true
 rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin 2>/dev/null || true
 mkdir -p /var/lib/apt/lists/partial
+
+# Ship Astra wallpaper: staged as .b64 text in includes.chroot (connector
+# pushes text only); decode into the image and drop the staging file.
+if [ -f /usr/share/backgrounds/astra/astra-hill-sky.jpg.b64 ]; then
+  base64 -d /usr/share/backgrounds/astra/astra-hill-sky.jpg.b64 > /usr/share/backgrounds/astra/astra-hill-sky.jpg
+  rm -f /usr/share/backgrounds/astra/astra-hill-sky.jpg.b64
+  echo "Astra wallpaper installed: $(stat -c%s /usr/share/backgrounds/astra/astra-hill-sky.jpg) bytes"
+else
+  echo "WARNING: Astra wallpaper .b64 missing from image" >&2
+fi
+
 echo "Astra boot-speed hook done"
