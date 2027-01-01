@@ -18,3 +18,10 @@ Face unlock (Howdy) is the one gap with no Debian/Flatpak equivalent; fingerprin
    plasma-desktop sddm dolphin nvidia-driver wine flatpak live-boot missing from list;
    do not silently skip critical packages in dry-run pruning.
 5. Keep multipart RAR `-v1900m` + sha256; release notes = docs/LIVE-BOOT-SD.md steps.
+
+## Boot speed (docs/BOOT-SPEED.md)
+Repo hook 9999 masks boot-blocking services/timers, pre-generates caches,
+disables Baloo/Discover-notifier, volatile journal. Biggest remaining win
+is workflow-only: add to `lb config`
+`--chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 19`
+(default is xz, slowest decompression from SD). Rebuild required for both.

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Discover Notifier (disabled in Astra Live)
+Exec=/usr/lib/x86_64-linux-gnu/libexec/DiscoverNotifier
+Hidden=true
+X-GNOME-Autostart-enabled=false

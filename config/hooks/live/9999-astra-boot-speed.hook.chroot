@@ -1,0 +1,60 @@
+#!/bin/sh
+# Astra Live boot speed: nothing here removes software. Heavy/background
+# services stay installed and start on demand (or manually); they just do
+# not all start during live boot from a slow SD card. See docs/BOOT-SPEED.md.
+set -u
+
+# Services/timers that must not block or load during live boot.
+# ClamAV daemon loads ~1GB of signatures; manual `clamscan` still works.
+# NetworkManager-wait-online can stall boot up to its full timeout.
+# apt/unattended/man-db/fwupd/snapper timers fire immediately on a live
+# system whose clock/filesystem look "overdue" every single boot.
+for unit in \
+  NetworkManager-wait-online.service \
+  clamav-daemon.service clamav-freshclam.service \
+  apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service \
+  man-db.timer fwupd-refresh.timer \
+  snapper-cleanup.timer snapper-timeline.timer snapper-boot.timer \
+  cups-browsed.service smbd.service nmbd.service winbind.service \
+  libvirtd.service virtlogd.service ModemManager.service \
+  plymouth-quit-wait.service systemd-udev-settle.service \
+  e2scrub_all.timer e2scrub_reap.service \
+  packagekit-offline-update.service
+do
+  systemctl mask "$unit" >/dev/null 2>&1 || true
+done
+
+# On-demand only (D-Bus/manual start still works, no boot autostart):
+for unit in packagekit.service fwupd.service cups.service bluetooth.service; do
+  systemctl disable "$unit" >/dev/null 2>&1 || true
+done
+# Bluetooth/CUPS are re-enabled by their settings/apps when the user opens
+# them; if that proves untrue on device, drop them from the list above.
+
+# NVIDIA module is built into the squashfs at ISO build time. If it is
+# present, dkms autoinstall at boot is pure delay (and can look like a hang
+# on SD). Only mask dkms when the prebuilt module really exists.
+if ls /lib/modules/*/updates/dkms/nvidia*.ko* >/dev/null 2>&1; then
+  systemctl mask dkms.service >/dev/null 2>&1 || true
+  echo "Astra boot-speed: prebuilt NVIDIA DKMS module found, dkms boot service masked"
+else
+  echo "WARNING: no prebuilt NVIDIA DKMS module in squashfs - first boot may rebuild it (slow)" >&2
+fi
+
+# Pre-generate caches at build time so first live boot does not, reading
+# thousands of small files through squashfs on SD.
+ldconfig 2>/dev/null || true
+fc-cache -f >/dev/null 2>&1 || true
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+update-desktop-database >/dev/null 2>&1 || true
+glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
+for theme in /usr/share/icons/*/; do
+  [ -f "${theme}index.theme" ] && gtk-update-icon-cache -q -f -t "$theme" >/dev/null 2>&1 || true
+done
+
+# Shrink squashfs + stop update notifiers scanning stale lists at boot.
+# Astra Update Center / Discover run their own refresh when opened.
+apt-get clean >/dev/null 2>&1 || true
+rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin 2>/dev/null || true
+mkdir -p /var/lib/apt/lists/partial
+echo "Astra boot-speed hook done"

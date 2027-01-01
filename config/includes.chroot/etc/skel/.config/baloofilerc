@@ -1,0 +1,4 @@
+[Basic Settings]
+# KDE file indexing reads the whole home through squashfs/overlay on SD.
+# Off in the live session; Dolphin search still works unindexed.
+Indexing-Enabled=false
