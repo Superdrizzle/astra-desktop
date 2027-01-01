@@ -2,13 +2,13 @@
 brightnessctl power-profiles-daemon
 btrfs-progs snapper timeshift deja-dup
 calamares plymouth sddm firmware-linux firmware-iwlwifi firmware-realtek fprintd libpam-fprintd
-cheese unattended-upgrades apt-listchanges curl wget git htop neofetch
+cheese unattended-upgrades apt-listchanges curl wget git htop 
 clamav clamav-daemon ufw apparmor apparmor-utils
 cups system-config-printer sane-airscan simple-scan
 fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
-fprintd libpam-fprintd howdy
+fprintd libpam-fprintd 
 fwupd packagekit plasma-discover
-gamemode mangohud steam-installer lutris vkd3d-proton dxvk
+gamemode mangohud lutris dxvk libvkd3d1 vkd3d-compiler
 gnome-disk-utility cryptsetup tpm2-tools clevis
 gnome-software flatpak fwupd timeshift gnome-disk-utility baobab simple-scan
 kdeconnect plasma-widgets-addons plasma-discover-backend-flatpak
@@ -19,7 +19,14 @@ network-manager plasma-nm bluez bluedevil
 orca kmag speech-dispatcher espeak-ng
 p7zip-full unrar exfatprogs ntfs-3g samba smbclient cups system-config-printer
 pipewire wireplumber pipewire-pulse
-plasma-desktop plasma-workspace dolphin discover appimagelauncher mint-themes bibata-cursor-theme fonts-inter
+plasma-desktop plasma-workspace dolphin discover   bibata-cursor-theme fonts-inter
 podman distrobox virt-manager qemu-system-x86 libvirt-daemon-system
-wine wine64 winetricks bottles mono-complete dxvk
+wine wine64 winetricks  mono-complete dxvk
 xserver-xorg-input-libinput libinput-tools iio-sensor-proxy onboard
+
+# Live boot core (must never be skipped - build fails if missing)
+live-boot live-config live-config-systemd sddm plasma-desktop dolphin
+nvidia-driver linux-headers-amd64 firmware-linux-nonfree firmware-misc-nonfree
+firmware-atheros firmware-brcm80211 firmware-libertas firmware-samsung firmware-sof-signed
+intel-microcode amd64-microcode flatpak calamares
+# Flatpak-preinstalled in squashfs by hook (not apt): Bottles, Gear Lever (AppImage), Steam

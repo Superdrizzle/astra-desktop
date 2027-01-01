@@ -4,7 +4,7 @@
 
 **A Debian-based desktop that feels familiar from the first click: Windows-like where it helps, cleaner and leaner everywhere else.**
 
-> **Status:** Pre-alpha, design phase. There is no installable image yet.
+> **Status:** Live-boot ISO: unrar, write/copy to SD or USB, boot straight to the desktop (autologin, NVIDIA + all apps preinstalled, no installer prompt). See [docs/LIVE-BOOT-SD.md](docs/LIVE-BOOT-SD.md).
 > **Name:** "Astra" is a working title and can be changed before release.
 
 Astra is a remix of Debian for people who want the familiar parts of Windows without the baggage: no ads, no forced accounts, no telemetry, no preinstalled bloat, and no surprises. It keeps the parts users rely on every day, such as the Start menu, taskbar, system tray, file manager, settings hub, and a store where installing an app takes one click. Underneath, it is standard Debian.

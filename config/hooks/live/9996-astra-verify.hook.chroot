@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+for pkg in plasma-desktop sddm dolphin nvidia-driver wine flatpak calamares live-boot; do
+  dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed' || { echo "ERROR: critical package missing: $pkg" >&2; exit 1; }
+done
+test -f /etc/sddm.conf.d/10-astra-live.conf
+grep -q 'User=astra' /etc/sddm.conf.d/10-astra-live.conf
+echo "Astra live verify OK"

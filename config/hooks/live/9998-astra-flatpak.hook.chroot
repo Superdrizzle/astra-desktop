@@ -1,0 +1,10 @@
+#!/bin/sh
+# Preinstall into squashfs at build time so live boot needs no network/help.
+# Fail the build if any critical app cannot be installed - never silently skip.
+set -eu
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --system -y --noninteractive flathub com.usebottles.bottles it.mijorus.gearlever com.valvesoftware.Steam
+flatpak list --system --app --columns=application > /tmp/astra-flatpaks.txt
+for app in com.usebottles.bottles it.mijorus.gearlever com.valvesoftware.Steam; do
+  grep -qx "$app" /tmp/astra-flatpaks.txt || { echo "ERROR: $app not preinstalled" >&2; exit 1; }
+done
