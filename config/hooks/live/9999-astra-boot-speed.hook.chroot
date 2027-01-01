@@ -69,4 +69,22 @@ else
   echo "WARNING: Astra wallpaper .b64 missing from image" >&2
 fi
 
+# Run9 VM: KDE Welcome ran despite Hidden=true override, and the workflow
+# deletes astra-first-run* (installer-era cleanup) which killed the repo's
+# wallpaper/theme script — desktop came up stock purple KDE. Session setup
+# is now astra-session-setup (workflow rm does not match it); neutralize
+# plasma-welcome at the binary so no autostart path can resurrect it.
+rm -f /etc/xdg/autostart/org.kde.plasma-welcome.desktop
+if [ -x /usr/bin/plasma-welcome ]; then
+  mv /usr/bin/plasma-welcome /usr/bin/plasma-welcome.real
+  printf '#!/bin/sh\nexit 0\n' > /usr/bin/plasma-welcome
+  chmod +x /usr/bin/plasma-welcome
+  echo "Astra: plasma-welcome neutralized"
+fi
+if [ -x /usr/local/bin/astra-session-setup ]; then
+  echo "Astra session setup present"
+else
+  echo "WARNING: astra-session-setup missing - wallpaper/theme will not apply" >&2
+fi
+
 echo "Astra boot-speed hook done"

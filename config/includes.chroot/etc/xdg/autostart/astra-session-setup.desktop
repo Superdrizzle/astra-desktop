@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Astra session setup
+Exec=/usr/local/bin/astra-session-setup
+X-GNOME-Autostart-enabled=true

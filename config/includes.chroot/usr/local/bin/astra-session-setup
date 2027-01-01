@@ -1,0 +1,35 @@
+#!/bin/sh
+# Live session: no installer prompt, no downloads. Apps are preinstalled.
+# Apply Astra wallpaper/theme once (VM run8: stock Debian wallpaper —
+# wallpaper file was never shipped in the image and nothing applied it).
+theme_marker="$HOME/.local/share/astra/theme-applied"
+if [ ! -e "$theme_marker" ]; then
+  mkdir -p "$HOME/.local/share/astra"
+  WALL=/usr/share/backgrounds/astra/astra-hill-sky.jpg
+  if [ -f "$WALL" ]; then
+    plasma-apply-wallpaperimage "$WALL" >/dev/null 2>&1 || true
+    # Lock screen matches wallpaper.
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALL" 2>/dev/null || \
+    kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALL" 2>/dev/null || true
+  fi
+  plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+  plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+  touch "$theme_marker"
+fi
+marker="$HOME/.local/share/astra/welcome-shown"
+if [ ! -e "$marker" ]; then
+  mkdir -p "$HOME/.local/share/astra"; touch "$marker"
+  (sleep 2; astra-welcome >/dev/null 2>&1 || true) &
+fi
+
+# Phase 2.1 layout: centered panel/taskbar (layout script was in repo but
+# never shipped in ISO before run9 — VM showed stock panel).
+layout_marker="$HOME/.local/share/astra/layout-applied"
+if [ ! -e "$layout_marker" ] && [ -f /usr/share/astra/astra-layout.js ]; then
+  mkdir -p "$HOME/.local/share/astra"
+  script=$(cat /usr/share/astra/astra-layout.js)
+  if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1 || \
+     qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1; then
+    touch "$layout_marker"
+  fi
+fi

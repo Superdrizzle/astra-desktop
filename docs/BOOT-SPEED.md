@@ -82,3 +82,18 @@ Failed units: clamav-freshclam-once, nvidia-persistenced (no GPU in VM).
 Flatpaks verified: Bottles 67.13, Steam, Gear Lever. nvidia-smi present.
 Desktop is stock Debian/KDE wallpaper+Welcome, no Astra theme applied.
 **Rebuild required** for timeout/mask/lock fixes.
+
+## VM test run9 ISO (2027-01-01, QEMU TCG no KVM, 2GB, CD-ROM, UEFI, NO Enter)
+SHA OK (c26ddee7…). GRUB menu auto-executed (countdown 0s by 15s shot,
+kernel black by 30s) — 3s timeout fix VERIFIED, no user help needed.
+Menu still titled "Debian GNU/Linux 13" with invisible entries (theme).
+Plymouth 90-240s, black+cursor 300-540s, desktop+taskbar by 600s.
+systemd-analyze: 50.1s kernel + 2m58.9s userspace = 3m49s (run8: 4m28s).
+Blame: live-config 2m00s, console-setup 56s, dev-sr0 50s, dev-loop0 35s,
+ufw 29s, accounts-daemon 13s. ldconfig/clamav gone from blame (masks work).
+Failed: nvidia-persistenced only (no GPU in VM).
+BUG: desktop stock purple KDE wallpaper + KDE Welcome, no Astra theme.
+Cause: workflow rm astra-first-run* deleted repo wallpaper script +
+autostart; plasma-welcome ignored Hidden=true. Wallpaper file itself
+shipped (457822 bytes). Fix: script renamed astra-session-setup +
+autostart, hook neutralizes plasma-welcome binary. Rebuild + retest owed.

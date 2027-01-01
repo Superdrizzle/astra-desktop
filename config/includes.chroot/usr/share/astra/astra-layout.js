@@ -1,4 +1,4 @@
-// Astra Phase 2.1: Windows-familiar layout. Applied once by astra-first-run.
+// Astra Phase 2.1: Windows-familiar layout. Applied once by astra-session-setup.
 // Bottom panel, centered Kickoff + taskbar, tray/clock/show-desktop right.
 var panels = panels();
 for (var i = 0; i < panels.length; i++) { panels[i].remove(); }
