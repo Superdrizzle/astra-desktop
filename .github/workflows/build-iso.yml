@@ -44,7 +44,7 @@ jobs:
             --bootappend-live "boot=live components quiet splash persistence username=astra hostname=astra" \
             --iso-application "Astra Desktop" \
             --iso-volume "ASTRA" \
-            --apt-recommends true
+            --apt-recommends true             --chroot-squashfs-compression-type zstd             --chroot-squashfs-compression-level 19
           mkdir -p config/package-lists
           : > config/package-lists/astra.list.chroot
           tr -d '\r' < ../packages/astra-packages.list | sed 's/#.*//' | tr ' \t' '\n\n' | grep -v '^$' > /tmp/astra-packages.txt
