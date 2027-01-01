@@ -2,15 +2,25 @@
 # Live session: no installer prompt, no downloads. Apps are preinstalled.
 # Apply Astra wallpaper/theme once (VM run8: stock Debian wallpaper —
 # wallpaper file was never shipped in the image and nothing applied it).
-theme_marker="$HOME/.local/share/astra/theme-applied"
+# v2: wallpaper is 3840x2160 (16:9); old 2048x878 ultrawide stretched/cropped
+# wrong. FillMode 2 = preserveAspectCrop (fill screen, never stretch).
+theme_marker="$HOME/.local/share/astra/theme-applied-v2"
 if [ ! -e "$theme_marker" ]; then
   mkdir -p "$HOME/.local/share/astra"
   WALL=/usr/share/backgrounds/astra/astra-hill-sky.jpg
   if [ -f "$WALL" ]; then
     plasma-apply-wallpaperimage "$WALL" >/dev/null 2>&1 || true
-    # Lock screen matches wallpaper.
-    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALL" 2>/dev/null || \
-    kwriteconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALL" 2>/dev/null || true
+    # Force preserveAspectCrop on every desktop containment.
+    wall_js="var ds=desktops();for(var i=0;i<ds.length;i++){var d=ds[i];d.wallpaperPlugin='org.kde.image';d.currentConfigGroup=['Wallpaper','org.kde.image','General'];d.writeConfig('Image','file://$WALL');d.writeConfig('FillMode',2);}"
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$wall_js" >/dev/null 2>&1 || \
+    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$wall_js" >/dev/null 2>&1 || true
+    # Lock screen matches wallpaper, same FillMode.
+    for kw in kwriteconfig6 kwriteconfig5; do
+      command -v "$kw" >/dev/null 2>&1 || continue
+      "$kw" --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$WALL" 2>/dev/null || true
+      "$kw" --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key FillMode 2 2>/dev/null || true
+      break
+    done
   fi
   plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
   plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
