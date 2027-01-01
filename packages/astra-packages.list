@@ -30,3 +30,4 @@ nvidia-driver linux-headers-amd64 firmware-linux-nonfree firmware-misc-nonfree
 firmware-atheros firmware-brcm80211 firmware-libertas firmware-samsung firmware-sof-signed
 intel-microcode amd64-microcode flatpak calamares
 # Flatpak-preinstalled in squashfs by hook (not apt): Bottles, Gear Lever (AppImage), Steam
+spectacle plasma-systemmonitor kcalc

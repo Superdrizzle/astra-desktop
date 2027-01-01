@@ -1,0 +1,12 @@
+[Windows]
+BorderSnapZone=10
+WindowSnapZone=10
+ElectricBorderCooldown=350
+ElectricBorderDelay=150
+
+[Tiling]
+padding=4
+
+[Plugins]
+tilesEnabled=true
+overviewEnabled=true

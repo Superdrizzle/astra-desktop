@@ -21,3 +21,15 @@ if [ ! -e "$marker" ]; then
   mkdir -p "$HOME/.local/share/astra"; touch "$marker"
   (sleep 2; astra-welcome >/dev/null 2>&1 || true) &
 fi
+
+# Phase 2.1 layout: centered panel/taskbar (layout script was in repo but
+# never shipped in ISO before run9 — VM showed stock panel).
+layout_marker="$HOME/.local/share/astra/layout-applied"
+if [ ! -e "$layout_marker" ] && [ -f /usr/share/astra/astra-layout.js ]; then
+  mkdir -p "$HOME/.local/share/astra"
+  script=$(cat /usr/share/astra/astra-layout.js)
+  if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1 || \
+     qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1; then
+    touch "$layout_marker"
+  fi
+fi
