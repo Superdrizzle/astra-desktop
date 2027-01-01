@@ -94,6 +94,7 @@ jobs:
           mkdir -p config/includes.chroot config/hooks
           cp -a ../config/includes.chroot/. config/includes.chroot/
           cp -a ../config/hooks/. config/hooks/
+          chmod +x config/hooks/normal/*.hook.binary config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/astra-*
           chmod +x config/includes.chroot/usr/local/bin/astra-* config/hooks/live/*astra* 2>/dev/null || true
           rm -f config/includes.chroot/etc/xdg/autostart/astra-first-run.desktop config/includes.chroot/usr/local/bin/astra-first-run
           mkdir -p config/hooks/normal config/hooks/live
